@@ -1,14 +1,10 @@
 export * as RemoteAccess from "./remote-access"
 
-import { Config } from "@opencode/core/config"
-import { Location } from "@opencode/core/location"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
 import { ManagedPolicy } from "@opencode/core/managed-policy"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Global } from "@opencode/util/global"
 import { Effect, Option } from "effect"
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http"
 import { ServerAuth } from "./auth"
+import { BaseConfig } from "./base-config"
 import { pairedRequest } from "./middleware/authorization"
 
 /**
@@ -17,12 +13,9 @@ import { pairedRequest } from "./middleware/authorization"
  * loaded it.
  */
 export const make = Effect.gen(function* () {
-  const global = yield* Global.Service
-  const locations = yield* LocationServiceMap.Service
-  return Config.Service.use((config) => config.entries()).pipe(
+  const entries = yield* BaseConfig.make
+  return entries.pipe(
     Effect.map((entries) => ManagedPolicy.match(ManagedPolicy.statements(entries), "experimental.server.pair", "*")),
-    Effect.provide(locations.get(Location.Ref.make({ directory: AbsolutePath.make(global.config) }))),
-    Effect.orDie,
     Effect.map((policy) => (policy?.effect === "deny" ? `${policy.message}: remote access is turned off` : undefined)),
   )
 })

@@ -21875,6 +21875,13 @@
                   }
                 ]
               },
+              "client_config": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["model", "default_agent", "providers", "agents", "policies"]
+                }
+              },
               "policies": {
                 "type": "array",
                 "items": {

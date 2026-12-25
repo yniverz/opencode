@@ -20,6 +20,7 @@ import { HttpBody, HttpMiddleware, HttpRouter, HttpServerRequest, HttpServerResp
 import { NetAddress } from "effect/net"
 import { createServer } from "node:http"
 import { ServerAuth } from "./auth"
+import { ClientConfig } from "./client-config"
 import { isAllowedCorsOrigin } from "./cors"
 import { machinesEnabled } from "./handlers/machine"
 import { authorizedRequest, unauthorizedResponse } from "./middleware/authorization"
@@ -308,7 +309,7 @@ function dispatch(
           hasMcpClientTicketURL(url))) ||
         ((request.method === "GET" || request.method === "HEAD") && hasMachineFileTicketURL(url)))
     if (
-      !(url !== undefined && isPairingConnectURL(url)) &&
+      !(url !== undefined && (isPairingConnectURL(url) || url.pathname === ClientConfig.PATH)) &&
       (!ready ||
         (!ticket &&
           !hasBrowserTunnelUpgrade(request) &&

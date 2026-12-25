@@ -80,6 +80,12 @@ export class Info extends Schema.Class<Info>("ConfigExperimental.Info")({
       description:
         "Iroh relay server URLs (`http://` or `https://`) for machine connections. Omit to use n0's public relays, set to `false` or `[]` to disable relays (direct UDP only), or provide one or more custom relay URLs. Changes take effect on server restart.",
     }),
+  client_config: Schema.Literals(["model", "default_agent", "providers", "agents", "policies"])
+    .pipe(Schema.Array, optional)
+    .annotate({
+      description:
+        "Settings this server publishes at `/.well-known/opencode`, for clients that log in with `opencode auth login <server url>`. Anyone who can reach the server can read them without a password. Providers with credentials or headers are left out. Omit to publish nothing.",
+    }),
   policies: ConfigPolicy.Info.pipe(Schema.Array, optional).annotate({
     description: "Deprecated: use top-level policies. Ordered policies controlling access to configured resources",
   }),
