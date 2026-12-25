@@ -14901,6 +14901,16 @@ impl ConfigEntryDocumentInfoExperimentalMachineRelays {
     }
 }
 
+literal_enum! {
+ConfigEntryDocumentInfoExperimentalClientConfigItem {
+    Model => "model",
+    DefaultAgent => "default_agent",
+    Providers => "providers",
+    Agents => "agents",
+    Policies => "policies",
+}
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct ConfigEntryDocumentInfoExperimental {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -14967,6 +14977,8 @@ pub struct ConfigEntryDocumentInfoExperimental {
     pub location_idle_timeout: Option<ConfigEntryDocumentInfoExperimentalLocationIdleTimeout>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub machine_relays: Option<ConfigEntryDocumentInfoExperimentalMachineRelays>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub client_config: Option<Vec<ConfigEntryDocumentInfoExperimentalClientConfigItem>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub policies: Option<Vec<ConfigEntryDocumentInfoPoliciesItem>>,
 }
