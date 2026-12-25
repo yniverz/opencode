@@ -1,0 +1,44 @@
+name: custom-build
+
+on:
+  push:
+    tags: ["custom-*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: github.repository == 'yniverz/opencode'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 50
+          persist-credentials: false
+      - name: Fetch the official release tag this is based on
+        run: |
+          version=$(echo "$GITHUB_REF_NAME" | sed -E 's/^custom-(.+)-[0-9]+$/\1/')
+          git fetch --depth=1 https://github.com/anomalyco/opencode "refs/tags/v$version:refs/tags/v$version"
+          test "$(git describe --tags --abbrev=0 --match 'v[0-9]*')" = "v$version"
+      - uses: ./.github/actions/setup-bun
+        with:
+          bun-version: 1.4.4
+          cache: "false"
+      - run: bun install --frozen-lockfile
+      - run: bun test test/client-config.test.ts test/remote-access.test.ts test/process.test.ts
+        working-directory: packages/server
+      - run: bun custom/build.ts linux-x64
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Check and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bin=packages/cli/dist/cli-linux-x64/bin
+          "$bin/opencode" --version
+          tar czf opencode-linux-x64.tar.gz -C "$bin" opencode
+          sha256sum opencode-linux-x64.tar.gz > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" opencode-linux-x64.tar.gz SHA256SUMS --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" --notes "Official release plus published client config, see custom/README.md."
