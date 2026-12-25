@@ -72,6 +72,8 @@ describe("web UI", () => {
           yield* Effect.promise(() => response.arrayBuffer())
         }),
       )
+      // The server answers its client config itself, here with nothing published, instead of the web shell.
+      expect((yield* Effect.promise(() => fetch(new URL("/.well-known/opencode", origin)))).status).toBe(404)
       const response = yield* Effect.promise(() =>
         fetch(new URL("/api/info", origin), { headers: { authorization: `Basic ${btoa("opencode:secret")}` } }),
       )

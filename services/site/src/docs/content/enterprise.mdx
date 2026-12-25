@@ -145,6 +145,28 @@ private or differs per developer or team, since its URL and headers can carry th
 The manifest and remote config change OpenCode's configuration on every machine that logs in, and `remote_config` can
 send the credential to its URL. Serve both over HTTPS from servers you control.
 
+### From an OpenCode server
+
+`opencode serve` can serve the manifest itself, so people use its providers and models in sessions on their own machine.
+Name the settings to publish in the server's config:
+
+```jsonc title="opencode.json"
+{
+  "experimental": {
+    "client_config": ["model", "providers", "policies"],
+  },
+}
+```
+
+Then log in to the server's address with `opencode auth login https://opencode.company.example`. `default_agent` and
+`agents` can be published too. Without `client_config`, the server publishes nothing.
+
+- The manifest needs no password, so anyone who can reach the server can read the published settings.
+- A provider with `headers`, an `identity`, or `settings` that may hold a credential, such as `apiKey`, is left out, and
+  the server logs which fields kept it out. `body` is published as it is, so don't keep credentials there.
+- People's machines call the providers directly, so they need network access to each `baseURL`.
+- Settings come from the server's own config, not from its projects, agent files or integrations.
+
 ### Credentials
 
 OpenCode runs `auth.command` directly, without a shell or a terminal, so the command can't prompt for input.

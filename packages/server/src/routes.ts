@@ -60,6 +60,7 @@ import { Base64 } from "effect/encoding"
 import { Api } from "./api"
 import { ServerAuth } from "./auth"
 import { SpaceStore } from "./space-store"
+import { ClientConfig } from "./client-config"
 import { CorsConfig } from "./cors"
 import { handlers } from "./handlers"
 import { MachinesFlag } from "./handlers/machine"
@@ -276,6 +277,7 @@ function makeRoutes(
         HttpRouter.provideRequest(requestServices),
         Layer.merge(defectResponseLayer),
         Layer.merge(RemoteAccess.layer.pipe(Layer.provide(auth))),
+        Layer.merge(ClientConfig.layer),
         Layer.provideMerge(services),
         // MCP server names are path parameters, and clients name servers longer than find-my-way's default 100 characters.
         Layer.provideMerge(

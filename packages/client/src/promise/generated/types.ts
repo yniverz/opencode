@@ -3181,6 +3181,7 @@ export type ConfigEntry =
           subagent_depth?: number
           location_idle_timeout?: string | false
           machine_relays?: Array<string> | false
+          client_config?: Array<"model" | "default_agent" | "providers" | "agents" | "policies">
           policies?: Array<{
             action:
               | "provider.use"
