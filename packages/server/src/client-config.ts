@@ -71,7 +71,12 @@ export function make(entries: readonly Entry[]) {
   const keys = documents.findLast((document) => document.info.experimental?.client_config !== undefined)?.info
     .experimental?.client_config
   if (!keys?.length) return
-  const merged = decode(documents.map((document) => encode(document.info)).reduce<unknown>(merge, {}))
+  const own = documents.map((document) => encode(document.info)).reduce<unknown>(merge, {})
+  const { providers, experimental } = decode(own)
+  const addresses = Object.entries(experimental?.client_base_urls ?? {})
+    .filter(([id]) => providers?.[id])
+    .map(([id, baseURL]) => [id, { settings: { baseURL } }])
+  const merged = decode(merge(own, addresses.length ? { providers: Object.fromEntries(addresses) } : {}))
   const withheld = Object.entries(merged.providers ?? {}).flatMap(([id, provider]) => {
     const fields = privateFields(provider)
     return fields.length ? [{ id, fields }] : []

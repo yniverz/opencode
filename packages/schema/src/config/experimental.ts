@@ -86,6 +86,12 @@ export class Info extends Schema.Class<Info>("ConfigExperimental.Info")({
       description:
         "Settings this server publishes at `/.well-known/opencode`, for clients that log in with `opencode auth login <server url>`. Anyone who can reach the server can read them without a password. Providers with credentials or headers are left out. Omit to publish nothing.",
     }),
+  client_base_urls: Schema.Record(Schema.String, Schema.String)
+    .pipe(optional)
+    .annotate({
+      description:
+        "Model server addresses to publish through `client_config` instead of a provider's own `baseURL`, by provider ID. For clients that reach the model servers another way than this server does. This server doesn't use them itself.",
+    }),
   policies: ConfigPolicy.Info.pipe(Schema.Array, optional).annotate({
     description: "Deprecated: use top-level policies. Ordered policies controlling access to configured resources",
   }),
