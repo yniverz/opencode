@@ -8,13 +8,20 @@ OpenCode with one addition: the server can publish its providers and models, so 
 { "experimental": { "client_config": ["model", "providers", "agents", "policies"] } }
 ```
 
+If clients reach the model servers another way than the server does, give them other addresses by provider ID. The server
+keeps using each provider's own `baseURL`:
+
+```jsonc
+{ "experimental": { "client_base_urls": { "local": "https://models.example.com/v1" } } }
+```
+
 Published settings can be read without a password by anyone who can reach the server. Providers with credentials are
 left out. Details are in `services/site/src/docs/content/enterprise.mdx`, "From an OpenCode server".
 
 ## Branches
 
 - `serve-client-config`: the change alone, on upstream `dev`, for the pull request.
-- `custom`: an official release plus the change and this folder. Builds come from here.
+- `custom`: an official release plus the change, `client_base_urls` (only here) and this folder. Builds come from here.
 - `dev`: upstream, unchanged.
 
 ## Build

@@ -118,3 +118,33 @@ it.effect("layers documents the way config does", () =>
     })
   }),
 )
+
+it.effect("publishes other model server addresses for clients", () =>
+  Effect.sync(() => {
+    const result = ClientConfig.make([
+      document({
+        providers: {
+          local,
+          same: { ...local, name: "Same" },
+          leak: { settings: { baseURL: "http://10.0.0.6:11434/v1" } },
+        },
+        experimental: {
+          client_config: ["providers"],
+          client_base_urls: {
+            local: "https://models.example.com/local/v1",
+            leak: "https://me:private@example.com/v1",
+            missing: "https://example.com/v1",
+          },
+        },
+      }),
+    ])
+
+    expect(result?.config).toEqual({
+      providers: {
+        local: { ...local, settings: { baseURL: "https://models.example.com/local/v1" } },
+        same: { ...local, name: "Same" },
+      },
+    })
+    expect(result?.withheld).toEqual([{ id: "leak", fields: ["settings.baseURL"] }])
+  }),
+)
